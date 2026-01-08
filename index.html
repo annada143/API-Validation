@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test Case Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a67d8;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 3.5em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .main-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            padding: 40px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-size: 1.8em;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 30px;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--dark);
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: white;
+            color: var(--dark);
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+
+        input:hover,
+        select:hover,
+        textarea:hover {
+            border-color: var(--primary);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 200px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 16px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 45px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 45px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-success:active {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .output-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .output-section.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .output-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .output-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .output-count {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .output {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #e2e8f0;
+            padding: 25px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .output::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .output::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        .output::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .output::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+            border-left: 4px solid;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            border-left-color: var(--danger);
+            color: #991b1b;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            border-left-color: var(--success);
+            color: #065f46;
+        }
+
+        .alert-icon {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .stat-item {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .copy-button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .copy-button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 1024px) {
+            .main-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 15px;
+            }
+
+            .header h1 {
+                font-size: 2.5em;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            input,
+            select,
+            textarea {
+                padding: 12px 14px;
+            }
+        }
+
+        .test-cases-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .test-cases-list {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            padding: 40px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .test-cases-list h2 {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .test-case-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.2s ease;
+            background: var(--light);
+        }
+
+        .test-case-item:hover {
+            background: white;
+            border-color: var(--primary);
+        }
+
+        .test-case-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .test-case-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .test-case-name {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .test-case-meta {
+            font-size: 0.85em;
+            color: var(--gray);
+        }
+
+        .test-case-type {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .type-positive {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .type-negative {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .type-security {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .type-performance {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .test-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .test-controls button {
+            flex: 1;
+            padding: 12px 20px;
+            font-size: 0.95em;
+        }
+
+        .test-results {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            padding: 40px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .test-results h2 {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .result-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: var(--light);
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .result-status {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-pass {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-fail {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-pending {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: var(--dark);
+            flex: 1;
+        }
+
+        .result-code {
+            background: #f3f4f6;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .result-details {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.85em;
+            margin-top: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .select-all-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            margin-bottom: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .select-all-label input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 1024px) {
+            .test-cases-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 API Test Case Generator</h1>
+            <p>Generate comprehensive test cases for your APIs in seconds</p>
+        </div>
+
+        <div class="main-wrapper">
+            <div class="card">
+                <div class="card-title">📝 Configuration</div>
+
+                <div class="form-group" style="border: 2px dashed var(--border); padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 25px;">
+                    <label for="excelFile" style="cursor: pointer; display: block; margin-bottom: 0;">
+                        <div style="font-size: 2em; margin-bottom: 10px;">📤</div>
+                        <div style="font-weight: 600; color: var(--primary);">Upload External Excel</div>
+                        <div style="font-size: 0.85em; color: var(--gray); margin-top: 5px;">Click to select or drag and drop</div>
+                    </label>
+                    <input type="file" id="excelFile" accept=".xlsx, .xls" style="display: none;" onchange="handleExcelUpload(this)">
+                </div>
+
+                <div class="alert alert-error" id="error"></div>
+                <div class="alert alert-success" id="success"></div>
+
+                <form id="apiForm">
+                    <div class="form-group">
+                        <label for="environment">Test Environment</label>
+                        <select id="environment" required>
+                            <option value="mock">🔧 Mock Mode (No Live API)</option>
+                            <option value="custom">🌐 Custom URL</option>
+                            <option value="dev">💻 Development</option>
+                            <option value="staging">🧪 Staging</option>
+                            <option value="production">🚀 Production</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="customUrlGroup" style="display: none;">
+                        <label for="customUrl">Base URL</label>
+                        <input type="text" id="customUrl" placeholder="https://api.example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="method">HTTP Method</label>
+                        <select id="method" required>
+                            <option value="">Select Method</option>
+                            <option value="All">All Methods</option>
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="PUT">PUT</option>
+                            <option value="PATCH">PATCH</option>
+                            <option value="DELETE">DELETE</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endpoint">API Endpoint</label>
+                        <input type="text" id="endpoint" placeholder="/api/users" required>
+                    </div>
+
+                    <div class="form-group" id="query-params-section" style="display: none;">
+                        <label for="field-name">Field Name</label>
+                        <input type="text" id="field-name" placeholder="status (or any query parameter name)" >
+                        <label for="search-txt">Search String (Query Parameter Values)</label>
+                        <input type="text" id="search-txt" placeholder="available, pending, sold" >
+                    </div>
+
+                    <div class="form-group" id="payload-section">
+                        <label for="payload">Request Payload (JSON)</label>
+                        <textarea id="payload" placeholder='{"name": "John", "email": "john@example.com", "age": 30}' spellcheck="false"></textarea>
+                        <div id="payloadValidation" style="margin-top: 10px; padding: 12px; border-radius: 8px; font-size: 0.9em; display: none;"></div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn-primary">
+                            <span>⚡</span>
+                            Generate Test Cases
+                        </button>
+                        <button type="button" class="btn-success" onclick="downloadExcel()">
+                            <span>📊</span>
+                            Download Excel
+                        </button>
+                    </div>
+                </form>
+
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-label">Tests Generated</div>
+                        <div class="stat-value" id="statsCount">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">API Endpoint</div>
+                        <div class="stat-value" id="statsEndpoint">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📊 Output</div>
+
+                <div class="output-section" id="outputSection">
+                    <div class="output-header">
+                        <div class="output-title">Generated Test Cases</div>
+                        <div class="output-count" id="resultCount">0</div>
+                    </div>
+                    <pre class="output" id="output"></pre>
+                    <button class="copy-button" onclick="copyToClipboard()">📋 Copy to Clipboard</button>
+                </div>
+
+                <div style="color: var(--gray); text-align: center; padding: 60px 20px; font-size: 1.1em;">
+                    <div style="font-size: 3em; margin-bottom: 15px;">📭</div>
+                    <p id="emptyState">Enter your API details and click "Generate Test Cases" to see the results here</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-cases-wrapper" id="testCasesWrapper" style="display: none;">
+            <div class="test-cases-list">
+                <h2>🧪 Test Cases</h2>
+                
+                <label class="select-all-label">
+                    <input type="checkbox" id="selectAllCheckbox">
+                    <span>Select All</span>
+                </label>
+
+                <div class="test-controls">
+                    <button type="button" class="btn-primary" onclick="executeSelectedTests()" id="executeBtn">
+                        <span>▶️</span>
+                        Execute Selected
+                    </button>
+                </div>
+
+                <div id="testCasesList"></div>
+            </div>
+
+            <div class="test-results">
+                <h2>📊 Execution Results</h2>
+                <div id="resultsList" style="text-align: center; color: var(--gray); padding: 40px 20px;">
+                    <div style="font-size: 2em; margin-bottom: 15px;">⏳</div>
+                    <p>Select test cases and click "Execute Selected" to run them</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('apiForm');
+        const errorAlert = document.getElementById('error');
+        const successAlert = document.getElementById('success');
+        const outputSection = document.getElementById('outputSection');
+        const outputEl = document.getElementById('output');
+        const resultCount = document.getElementById('resultCount');
+        const statsCount = document.getElementById('statsCount');
+        const statsEndpoint = document.getElementById('statsEndpoint');
+        const emptyState = document.getElementById('emptyState');
+        const payloadInput = document.getElementById('payload');
+        const payloadValidation = document.getElementById('payloadValidation');
+        
+        let currentTestCases = [];
+        let currentEndpoint = '';
+        let currentSearchString = '';
+        let currentMethod = '';
+        let currentEnvironment = 'mock';
+
+        const environmentUrls = {
+            dev: 'https://api-dev.healthsystem.com',
+            staging: 'https://api-staging.healthsystem.com',
+            production: 'https://api.healthsystem.com'
+        };
+
+        const methodSelect = document.getElementById('method');
+        const queryParamsSection = document.getElementById('query-params-section');
+        const payloadSection = document.getElementById('payload-section');
+
+        methodSelect.addEventListener('change', (e) => {
+            const selectedMethod = e.target.value;
+            if (selectedMethod === 'GET' || selectedMethod === 'DELETE') {
+                queryParamsSection.style.display = 'block';
+                payloadSection.style.display = 'none';
+            } else {
+                queryParamsSection.style.display = 'none';
+                payloadSection.style.display = 'block';
+            }
+        });
+
+        function validatePayloadJSON(jsonString) {
+            if (!jsonString.trim()) {
+                return { valid: true, message: '', isEmpty: true };
+            }
+
+            const trimmed = jsonString.trim();
+            
+            if (!trimmed.startsWith('{')) {
+                return {
+                    valid: false,
+                    message: '❌ Invalid JSON: Must start with "{"',
+                    isEmpty: false
+                };
+            }
+            
+            if (!trimmed.endsWith('}')) {
+                return {
+                    valid: false,
+                    message: '❌ Invalid JSON: Must end with "}"',
+                    isEmpty: false
+                };
+            }
+
+            try {
+                JSON.parse(jsonString);
+                return { valid: true, message: '✅ Valid JSON', isEmpty: false };
+            } catch (err) {
+                const errorMatch = err.message.match(/position (\d+)/);
+                const position = errorMatch ? errorMatch[1] : 'unknown';
+                return {
+                    valid: false,
+                    message: `❌ Invalid JSON: ${err.message} (position ${position})`,
+                    isEmpty: false
+                };
+            }
+        }
+
+        payloadInput.addEventListener('input', () => {
+            const validation = validatePayloadJSON(payloadInput.value);
+            
+            if (validation.isEmpty) {
+                payloadValidation.style.display = 'none';
+            } else {
+                payloadValidation.style.display = 'block';
+                if (validation.valid) {
+                    payloadValidation.style.background = '#d1fae5';
+                    payloadValidation.style.borderLeft = '4px solid var(--success)';
+                    payloadValidation.style.color = '#065f46';
+                } else {
+                    payloadValidation.style.background = '#fee2e2';
+                    payloadValidation.style.borderLeft = '4px solid var(--danger)';
+                    payloadValidation.style.color = '#991b1b';
+                }
+                payloadValidation.innerHTML = validation.message;
+            }
+        });
+
+        document.getElementById('environment').addEventListener('change', (e) => {
+            currentEnvironment = e.target.value;
+            const customUrlGroup = document.getElementById('customUrlGroup');
+            if (e.target.value === 'custom') {
+                customUrlGroup.style.display = 'block';
+            } else {
+                customUrlGroup.style.display = 'none';
+            }
+        });
+
+        document.getElementById('method').addEventListener('change', (e) => {
+            currentMethod = e.target.value;
+            const payloadInput = document.getElementById('payload');
+            if (e.target.value === 'GET'|| e.target.value === 'DELETE') {
+                payloadInput.style.display = 'none';
+            } else {
+                payloadInput.style.display = 'block';
+            }
+
+            if (e.target.value === 'PUT'|| e.target.value === 'POST') {
+                searchString.style.display = 'none';
+                fieldName.style.display = 'none';
+            } else {
+                searchString.style.display = 'block';
+                fieldName.style.display = 'block';
+            }
+        }); 
+
+        async function handleExcelUpload(input) {
+            if (!input.files || !input.files[0]) return;
+            
+            const file = input.files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            const uploadBox = input.parentElement;
+            const originalContent = uploadBox.innerHTML;
+            uploadBox.innerHTML = '<div style="padding: 20px;"><span class="loading-spinner" style="border-top-color: var(--primary);"></span><div style="margin-top: 10px; font-weight: 600; color: var(--primary);">Uploading...</div></div>';
+            
+            try {
+                const response = await fetch('/api/upload-excel', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(data.test_cases, 'Multiple (Uploaded)', 'Various');
+                    showSuccess(`Successfully uploaded ${data.test_cases.length} test cases from ${file.name}`);
+                    statsCount.textContent = data.test_cases.length;
+                    statsEndpoint.textContent = 'Uploaded Excel';
+                } else {
+                    showError('Upload failed: ' + data.error);
+                }
+            } catch (err) {
+                showError('Error uploading file: ' + err.message);
+            } finally {
+                uploadBox.innerHTML = originalContent;
+                input.value = ''; // Reset input
+            }
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorAlert.classList.remove('show');
+            successAlert.classList.remove('show');
+
+            const method = document.getElementById('method').value;
+            const endpoint = document.getElementById('endpoint').value.trim();
+            const payloadInput = document.getElementById('payload').value;
+            const fieldName = document.getElementById('field-name').value.trim();
+            const searchString = document.getElementById('search-txt').value.trim();
+
+            if (!method) {
+                showError('Please select an HTTP method');
+                return;
+            }
+
+            if (!endpoint) {
+                showError('Please enter an API endpoint');
+                return;
+            }
+
+            let payload = {};
+            if (payloadInput.trim()) {
+                const validation = validatePayloadJSON(payloadInput);
+                if (!validation.valid) {
+                    showError(`Invalid JSON in payload field: ${validation.message.replace(/^❌ /, '')}`);
+                    return;
+                }
+                payload = JSON.parse(payloadInput);
+            }
+
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading-spinner"></span>Generating...';
+
+            try {
+                let allTestCases = [];
+                let methodsToProcess = [];
+
+                if (method === 'All') {
+                    methodsToProcess = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
+                } else {
+                    methodsToProcess = [method];
+                }
+
+                for (const httpMethod of methodsToProcess) {
+                    const response = await fetch('/api/generate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            endpoint: endpoint,
+                            method: httpMethod,
+                            payload: JSON.stringify(payload),
+                            field_name: fieldName,
+                            search_string: searchString
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        allTestCases = allTestCases.concat(data.test_cases);
+                    } else {
+                        showError(`Failed to generate test cases for ${httpMethod}: ${data.error}`);
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<span>⚡</span>Generate Test Cases';
+                        return;
+                    }
+                }
+
+                displayResults(allTestCases, endpoint, method);
+                showSuccess(`Test cases generated successfully for ${methodsToProcess.length} HTTP method(s)!`);
+                statsCount.textContent = allTestCases.length;
+                statsEndpoint.textContent = endpoint;
+            } catch (err) {
+                showError('Error: ' + err.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>⚡</span>Generate Test Cases';
+            }
+        });
+
+        function displayResults(testCases, endpoint, method) {
+            currentTestCases = testCases;
+            currentEndpoint = endpoint;
+            currentMethod = method;
+
+            const output = {
+                endpoint: endpoint,
+                method: method,
+                totalTestCases: testCases.length,
+                generatedAt: new Date().toISOString(),
+                testCases: testCases
+            };
+
+            outputEl.textContent = JSON.stringify(output, null, 2);
+            resultCount.textContent = testCases.length;
+            emptyState.style.display = 'none';
+            outputSection.classList.add('show');
+
+            displayTestCasesList(testCases);
+        }
+
+        function displayTestCasesList(testCases) {
+            const testCasesList = document.getElementById('testCasesList');
+            testCasesList.innerHTML = '';
+
+            testCases.forEach((tc, index) => {
+                const item = document.createElement('div');
+                item.className = 'test-case-item';
+
+                const typeClass = `type-${tc.type.toLowerCase().replace(/\s+/g, '-')}`;
+                const typeLabel = tc.type.charAt(0).toUpperCase() + tc.type.slice(1);
+
+                item.innerHTML = `
+                    <input type="checkbox" data-index="${index}" class="test-case-checkbox">
+                    <div class="test-case-info">
+                        <div class="test-case-name">${tc.id}</div>
+                        <div class="test-case-meta">
+                            ${tc.scenario}
+                            <span class="test-case-type ${typeClass}">${typeLabel}</span>
+                        </div>
+                    </div>
+                `;
+
+                testCasesList.appendChild(item);
+            });
+
+            document.getElementById('testCasesWrapper').style.display = 'grid';
+            setupCheckboxListeners();
+        }
+
+        function setupCheckboxListeners() {
+            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+            const testCaseCheckboxes = document.querySelectorAll('.test-case-checkbox');
+
+            selectAllCheckbox.addEventListener('change', (e) => {
+                testCaseCheckboxes.forEach(cb => {
+                    cb.checked = e.target.checked;
+                });
+            });
+
+            testCaseCheckboxes.forEach(cb => {
+                cb.addEventListener('change', () => {
+                    const allChecked = Array.from(testCaseCheckboxes).every(c => c.checked);
+                    const anyChecked = Array.from(testCaseCheckboxes).some(c => c.checked);
+                    selectAllCheckbox.checked = allChecked;
+                    selectAllCheckbox.indeterminate = anyChecked && !allChecked;
+                });
+            });
+        }
+
+        async function executeSelectedTests() {
+            const selectedCheckboxes = document.querySelectorAll('.test-case-checkbox:checked');
+            const selectedIndices = Array.from(selectedCheckboxes).map(cb => parseInt(cb.dataset.index));
+
+            if (selectedIndices.length === 0) {
+                showError('Please select at least one test case to execute');
+                return;
+            }
+
+            const selectedTests = selectedIndices.map(i => currentTestCases[i]);
+            const executeBtn = document.getElementById('executeBtn');
+            const originalText = executeBtn.innerHTML;
+            executeBtn.disabled = true;
+            executeBtn.innerHTML = '<span class="loading-spinner"></span>Executing...';
+
+            let baseUrl = '';
+            if (currentEnvironment === 'mock') {
+                baseUrl = 'mock';
+            } else if (currentEnvironment === 'custom') {
+                baseUrl = document.getElementById('customUrl').value.trim();
+                if (!baseUrl) {
+                    showError('Please enter a base URL for custom environment');
+                    executeBtn.disabled = false;
+                    executeBtn.innerHTML = originalText;
+                    return;
+                }
+            } else {
+                baseUrl = environmentUrls[currentEnvironment] || '';
+            }
+
+            try {
+                const results = await fetch('/api/execute-tests', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        endpoint: currentEndpoint,
+                        method: currentMethod,
+                        testCases: selectedTests,
+                        environment: currentEnvironment,
+                        baseUrl: baseUrl
+                    })
+                });
+
+                const data = await results.json();
+
+                if (data.success) {
+                    displayExecutionResults(data.results);
+                    showSuccess(`Executed ${data.results.length} test case(s) successfully!`);
+                } else {
+                    showError(`Execution failed: ${data.error}`);
+                }
+            } catch (err) {
+                showError('Failed to execute tests: ' + err.message);
+            } finally {
+                executeBtn.disabled = false;
+                executeBtn.innerHTML = originalText;
+            }
+        }
+
+        function displayExecutionResults(results) {
+            const resultsList = document.getElementById('resultsList');
+            resultsList.innerHTML = '';
+
+            results.forEach(result => {
+                const statusClass = result.status === 'pass' ? 'status-pass' : 'status-fail';
+                const statusText = result.status === 'pass' ? '✅ PASS' : '❌ FAIL';
+
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.innerHTML = `
+                    <div class="result-header">
+                        <span class="result-status ${statusClass}">${statusText}</span>
+                        <div class="result-title">${result.testCaseId}</div>
+                        <div class="result-code">HTTP ${result.statusCode}</div>
+                    </div>
+                    <div class="result-details">${result.details}</div>
+                `;
+
+                resultsList.appendChild(resultItem);
+            });
+        }
+
+        async function downloadExcel() {
+            const method = document.getElementById('method').value;
+            const endpoint = document.getElementById('endpoint').value;
+            const payloadInput = document.getElementById('payload').value;
+            const fieldName = document.getElementById('field-name').value.trim();
+            const searchString = document.getElementById('search-txt').value.trim();
+
+            if (!method || !endpoint) {
+                showError('Please fill in all required fields');
+                return;
+            }
+
+            let payload = {};
+            if (payloadInput.trim()) {
+                const validation = validatePayloadJSON(payloadInput);
+                if (!validation.valid) {
+                    showError(`Invalid JSON in payload field: ${validation.message.replace(/^❌ /, '')}`);
+                    return;
+                }
+                payload = JSON.parse(payloadInput);
+            }
+
+            const downloadBtn = event.target;
+            const originalText = downloadBtn.innerHTML;
+            downloadBtn.disabled = true;
+            downloadBtn.innerHTML = '<span class="loading-spinner"></span>Downloading...';
+
+            try {
+                let methodsToProcess = [];
+                if (method === 'All') {
+                    methodsToProcess = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
+                } else {
+                    methodsToProcess = [method];
+                }
+
+                for (const httpMethod of methodsToProcess) {
+                    const response = await fetch('/api/export-excel', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            endpoint: endpoint,
+                            method: httpMethod,
+                            payload: JSON.stringify(payload),
+                            field_name: fieldName,
+                            search_string: searchString
+                        })
+                    });
+
+                    if (!response.ok) {
+                        showError(`Failed to download Excel for ${httpMethod}`);
+                        return;
+                    }
+
+                    const blob = await response.blob();
+                    const link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    const endpointClean = endpoint.trim('/').replace(/\//g, '_').replace(/\s+/g, '_').toUpperCase();
+                    const now = new Date();
+                    const dateStr = now.toISOString().split('T')[0];
+                    const timeStr = now.toTimeString().split(' ')[0].replace(/:/g, '-');
+                    const filename = `${httpMethod}_${endpointClean}_APITestCases_${dateStr}_${timeStr}.xlsx`;
+                    link.download = filename;
+                    link.click();
+                    window.URL.revokeObjectURL(link.href);
+                }
+
+                showSuccess(`Excel file(s) downloaded successfully for ${methodsToProcess.length} HTTP method(s)!`);
+            } catch (err) {
+                showError('Failed to download Excel: ' + err.message);
+            } finally {
+                downloadBtn.disabled = false;
+                downloadBtn.innerHTML = originalText;
+            }
+        }
+
+        function copyToClipboard() {
+            const text = outputEl.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                showSuccess('Copied to clipboard!');
+            }).catch(err => {
+                showError('Failed to copy: ' + err.message);
+            });
+        }
+
+        function showError(message) {
+            errorAlert.innerHTML = '<span class="alert-icon">❌</span>' + message;
+            errorAlert.classList.add('show');
+            setTimeout(() => {
+                errorAlert.classList.remove('show');
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            successAlert.innerHTML = '<span class="alert-icon">✅</span>' + message;
+            successAlert.classList.add('show');
+            setTimeout(() => {
+                successAlert.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>
